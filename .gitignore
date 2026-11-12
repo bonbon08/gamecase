@@ -1,0 +1,5 @@
+# Erzeugte Dateien & Downloads (enthalten Store-Artwork)
+output/
+cache/
+__pycache__/
+*.pyc

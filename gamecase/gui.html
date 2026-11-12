@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gamecase</title>
+<style>
+:root {
+  --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+  --text: #e8eaef; --muted: #8b93a3; --accent: #f2a541; --accent-ink: #1a1200;
+  --steam: #66c0f4; --gog: #b57cff; --itch: #fa5c5c; --ok: #4cc38a; --warn: #f2c94c; --err: #ff6b6b;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.logo { width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle, var(--bg) 0 18%, var(--accent) 19% 22%, #3a3f4b 23% 100%);
+  box-shadow: inset 0 0 0 2px #50576a; }
+header h1 { font-size: 18px; margin: 0; letter-spacing: .02em; }
+header span { color: var(--muted); font-size: 13px; }
+
+main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 16px 20px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px 16px; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+
+/* Suche */
+.search { display: flex; gap: 8px; }
+.search input { flex: 1; min-width: 0; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+.search input:focus, select:focus, .opt input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: #3d4452; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 650; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.tabs { display: flex; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; }
+.tab { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 13px; color: var(--muted); }
+.tab[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+.results { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 230px); overflow: auto; }
+@media (max-width: 900px) { .results { max-height: 50vh; } }
+.store-head { font-size: 12px; color: var(--muted); margin: 10px 2px 4px; text-transform: uppercase; letter-spacing: .08em; }
+.res { display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.res:hover { background: var(--panel2); }
+.res.active { border-color: var(--accent); background: var(--panel2); }
+.res img, .res .ph { width: 92px; height: 34px; object-fit: cover; border-radius: 4px; flex: none; background: #262b35; }
+.res .ph { display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+.res .name { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.res .id { font-size: 11px; color: var(--muted); }
+.badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: #0b0d12; }
+.b-steam { background: var(--steam); } .b-gog { background: var(--gog); } .b-itch { background: var(--itch); }
+
+/* Detail */
+.empty { color: var(--muted); padding: 40px 10px; text-align: center; }
+.detail { display: grid; grid-template-columns: 200px 1fr; gap: 18px; }
+@media (max-width: 640px) { .detail { grid-template-columns: 1fr; } }
+.cover { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 6px; background: #262b35; box-shadow: 0 8px 24px #0008; }
+.cover.wide { aspect-ratio: auto; object-fit: contain; }
+.meta h3 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+.meta .sub { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.meta .desc { font-size: 14px; color: #c9cdd6; margin: 0 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); }
+.note { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--panel2); border-left: 3px solid var(--accent); margin-bottom: 10px; }
+.note.warn { border-color: var(--warn); }
+
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin: 6px 0 14px; }
+.opt label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.opt input[type=number], .opt input[type=text], .opt select { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 14px; }
+.checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.status { font-size: 13px; color: var(--muted); }
+.status.err { color: var(--err); } .status.ok { color: var(--ok); }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--muted); border-top-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -2px; }
+@keyframes s { to { transform: rotate(360deg); } }
+
+.result { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.result .inlay { width: 100%; border-radius: 4px; box-shadow: 0 8px 30px #000a; cursor: zoom-in; }
+.discs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.discs img { width: 120px; height: 120px; filter: drop-shadow(0 4px 10px #000a); }
+.files { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.files a { color: var(--text); text-decoration: none; }
+
+/* Galerie */
+.gallery-wrap { grid-column: 1 / -1; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.card img { width: 100%; aspect-ratio: 279/189; object-fit: cover; display: block; cursor: zoom-in; }
+.card .cap { padding: 7px 9px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.card .cap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card a { color: var(--accent); font-size: 12px; text-decoration: none; white-space: nowrap; }
+
+dialog { border: none; padding: 0; background: transparent; max-width: 96vw; }
+dialog::backdrop { background: #000c; }
+dialog img { max-width: 96vw; max-height: 92vh; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <h1>gamecase</h1>
+  <span>DVD-/CD-Cover für Steam, GOG &amp; itch.io</span>
+</header>
+
+<main>
+  <section class="panel" aria-label="Suche">
+    <h2>Spiel suchen</h2>
+    <form class="search" id="searchForm">
+      <input id="q" type="search" placeholder="z. B. Hollow Knight" autocomplete="off" autofocus>
+      <button class="btn primary" type="submit">Suchen</button>
+    </form>
+    <div class="tabs" role="group" aria-label="Store">
+      <button class="tab" data-store="all" aria-pressed="true">Alle</button>
+      <button class="tab" data-store="steam" aria-pressed="false">Steam</button>
+      <button class="tab" data-store="gog" aria-pressed="false">GOG</button>
+      <button class="tab" data-store="itch" aria-pressed="false">itch.io</button>
+    </div>
+    <ul class="results" id="results"><li class="empty">Suchbegriff eingeben – oder direkt eine Store-URL / <code>steam:ID</code>.</li></ul>
+  </section>
+
+  <section class="panel" aria-label="Cover erstellen" id="detailPanel">
+    <div class="empty">Links ein Spiel auswählen.</div>
+  </section>
+
+  <section class="panel gallery-wrap" aria-label="Fertige Cover">
+    <h2>Fertige Cover</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+</main>
+
+<dialog id="zoom"><img alt=""></dialog>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let store = "all", current = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({ error: "Antwort unlesbar" }));
+  if (!r.ok || data.error) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+// ---------- Suche
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t));
+  store = t.dataset.store;
+  if ($("#q").value.trim()) search();
+});
+$("#searchForm").onsubmit = e => { e.preventDefault(); search(); };
+
+async function search() {
+  const q = $("#q").value.trim();
+  const list = $("#results");
+  if (!q) return;
+  if (/^(steam|gog|itch):|^https?:\/\//i.test(q)) { select(q); return; }
+  list.innerHTML = `<li class="empty"><span class="spin"></span> Suche …</li>`;
+  try {
+    const { results } = await api(`/api/search?q=${encodeURIComponent(q)}&store=${store}`);
+    let html = "";
+    for (const [st, hits] of Object.entries(results)) {
+      if (store === "all") html += `<li class="store-head">${st === "itch" ? "itch.io" : st}</li>`;
+      if (!hits.length) { html += `<li class="res" style="cursor:default;color:var(--muted)">keine Treffer</li>`; continue; }
+      for (const h of hits) {
+        if (!h.id) { html += `<li class="res" style="cursor:default;color:var(--err)">${esc(h.name)}</li>`; continue; }
+        const spec = `${st}:${h.id}`;
+        const img = st === "steam"
+          ? `<img loading="lazy" alt="" src="https://shared.steamstatic.com/store_item_assets/steam/apps/${h.id}/capsule_231x87.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'STEAM'}))">`
+          : `<div class="ph">${st === "gog" ? "GOG" : "itch.io"}</div>`;
+        html += `<li class="res" tabindex="0" data-spec="${esc(spec)}">${img}
+          <div><div class="name">${esc(h.name)}</div><div class="id"><span class="badge b-${st}">${st}</span> ${esc(h.id)}</div></div></li>`;
+      }
+    }
+    list.innerHTML = html;
+    list.querySelectorAll(".res[data-spec]").forEach(li => {
+      li.onclick = () => select(li.dataset.spec, li);
+      li.onkeydown = e => { if (e.key === "Enter") select(li.dataset.spec, li); };
+    });
+  } catch (e) { list.innerHTML = `<li class="empty status err">${esc(e.message)}</li>`; }
+}
+
+// ---------- Detail
+async function select(spec, li) {
+  document.querySelectorAll(".res.active").forEach(x => x.classList.remove("active"));
+  li?.classList.add("active");
+  const p = $("#detailPanel");
+  p.innerHTML = `<div class="empty"><span class="spin"></span> Lade Spieldaten …</div>`;
+  try {
+    const g = await api(`/api/info?game=${encodeURIComponent(spec)}`);
+    current = g;
+    const inst = g.installed;
+    const defDiscs = inst ? inst.discs[inst.recommend] : 1;
+    const defMedia = inst ? inst.recommend : "dvd";
+    const wide = g.cover_size && g.cover_size[0] / g.cover_size[1] > 0.85;
+    const lowres = g.cover_size && Math.max(...g.cover_size) < 700;
+    p.innerHTML = `
+      <div class="detail">
+        <div>${g.thumb ? `<img class="cover ${wide ? "wide" : ""}" src="${g.thumb}" alt="Cover ${esc(g.title)}">` : `<div class="cover"></div>`}</div>
+        <div class="meta">
+          <h3>${esc(g.title)}</h3>
+          <div class="sub"><span class="badge b-${g.store}">${g.store}</span> ${esc(g.id)}
+            ${g.developers?.length ? " · " + esc(g.developers.join(", ")) : ""}${g.release ? " · " + esc(g.release) : ""}
+            ${g.age != null ? " · USK " + g.age : ""} · <a href="${esc(g.url)}" target="_blank" rel="noopener" style="color:var(--muted)">Store ↗</a></div>
+          <p class="desc">${esc(g.description)}</p>
+          <div class="chips">${(g.genres || []).slice(0, 6).map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+          ${inst ? `<div class="note">Installiert · ${esc(inst.size)} → ${inst.discs.cd} CD · ${inst.discs.dvd} DVD · ${inst.discs["dvd-dl"]} DVD-DL. Vorschlag übernommen.</div>` : ""}
+          <div class="note ${lowres ? "warn" : ""}">Cover-Quelle: ${esc(g.cover_source || "–")}${g.cover_size ? ` (${g.cover_size.join("×")} px)` : ""}${lowres ? " – niedrige Auflösung, wird im Druck unscharf." : ""}</div>
+
+          <div class="opts">
+            <div class="opt"><label for="o-media">Medium</label>
+              <select id="o-media"><option value="dvd">DVD</option><option value="dvd-dl">DVD DL</option><option value="cd">CD</option></select></div>
+            <div class="opt"><label for="o-discs">Anzahl Discs</label><input id="o-discs" type="number" min="1" max="50" value="${defDiscs}"></div>
+            <div class="opt"><label for="o-spine">Hülle</label>
+              <select id="o-spine"><option value="14">Standard (14 mm)</option><option value="9">Slim (9 mm)</option><option value="7">Slim (7 mm)</option></select></div>
+            <div class="opt"><label for="o-dir">Rückentitel</label>
+              <select id="o-dir"><option value="up">von unten lesen (EU)</option><option value="down">von oben lesen (US)</option></select></div>
+            <div class="opt"><label for="o-lang">Sprache</label>
+              <select id="o-lang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+            <div class="opt"><label for="o-title">Titel (optional)</label><input id="o-title" type="text" placeholder="${esc(g.title)}"></div>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="o-banner" checked> „PC …-ROM“-Balken</label>
+            <label><input type="checkbox" id="o-age" checked> USK auf der Front</label>
+            <label><input type="checkbox" id="o-labels" checked> Disc-Labels</label>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="makeBtn">Cover erstellen</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </div>
+      </div>
+      <div id="result"></div>`;
+    $("#o-media").value = defMedia;
+    $("#makeBtn").onclick = () => make(g.spec);
+  } catch (e) {
+    p.innerHTML = `<div class="empty status err">${esc(e.message)}</div>`;
+  }
+}
+
+async function make(spec) {
+  const btn = $("#makeBtn"), st = $("#status");
+  btn.disabled = true;
+  st.className = "status"; st.innerHTML = `<span class="spin"></span> Rendere Cover (300 dpi) …`;
+  const body = {
+    game: spec, media: $("#o-media").value, discs: +$("#o-discs").value || 1, spine: +$("#o-spine").value,
+    spine_dir: $("#o-dir").value, lang: $("#o-lang").value, title: $("#o-title").value,
+    banner: $("#o-banner").checked, front_age: $("#o-age").checked, disc_labels: $("#o-labels").checked,
+  };
+  try {
+    const r = await api("/api/make", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    st.className = "status ok"; st.textContent = "✓ fertig" + (r.warning ? " – " + r.warning : "");
+    const f = n => `/files/${encodeURIComponent(r.folder)}/${n}?t=${Date.now()}`;
+    $("#result").innerHTML = `<div class="result">
+      <img class="inlay zoomable" src="${f("inlay.png")}" alt="Inlay ${esc(r.title)}">
+      <div class="discs">${r.files.filter(n => n.startsWith("disc")).map(n => `<img class="zoomable" src="${f(n)}" alt="${n}">`).join("")}</div>
+      <div class="files">
+        <a class="btn primary" href="${f("druck.pdf")}" target="_blank">Druck-PDF öffnen</a>
+        ${r.files.map(n => `<a class="btn" href="${f(n)}&download=1">${n} ⤓</a>`).join("")}
+      </div>
+      <p class="status">Drucken mit „Tatsächliche Größe / 100 %“, an den Schnittmarken schneiden.</p></div>`;
+    bindZoom($("#result"));
+    loadGallery();
+  } catch (e) {
+    st.className = "status err"; st.textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+
+// ---------- Galerie
+async function loadGallery() {
+  const el = $("#gallery");
+  try {
+    const { covers } = await api("/api/covers");
+    el.innerHTML = covers.length ? covers.map(c => {
+      const base = `/files/${encodeURIComponent(c.folder)}/`;
+      return `<div class="card"><img class="zoomable" loading="lazy" src="${base}inlay.png?t=${c.mtime}" alt="${esc(c.folder)}">
+        <div class="cap"><span title="${esc(c.folder)}">${esc(c.folder.replace(/^(steam|gog|itch)-\d+-/, ""))}</span>
+        <a href="${base}druck.pdf" target="_blank">PDF</a></div></div>`;
+    }).join("") : `<div class="empty">Noch keine Cover erstellt.</div>`;
+    bindZoom(el);
+  } catch (e) { el.innerHTML = `<div class="status err">${esc(e.message)}</div>`; }
+}
+
+function bindZoom(root) {
+  root.querySelectorAll(".zoomable").forEach(img => img.onclick = () => {
+    const d = $("#zoom"); $("img", d).src = img.src; d.showModal();
+  });
+}
+$("#zoom").onclick = () => $("#zoom").close();
+loadGallery();
+
+// Direktlinks: ?q=Suchbegriff  oder  ?game=steam:367520
+const params = new URLSearchParams(location.search);
+if (params.get("q")) { $("#q").value = params.get("q"); search(); }
+if (params.get("game")) select(params.get("game"));
+</script>
+</body>
+</html>

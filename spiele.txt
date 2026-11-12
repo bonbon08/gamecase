@@ -1,0 +1,6 @@
+# Ein Spiel pro Zeile. Formate: steam:ID  gog:ID  itch:autor/slug  <store>:"Name"  oder Store-URL
+# Optional dahinter: discs=N  title="Anderer Titel"  cover=pfad/zum/bild.jpg
+steam:1145360
+gog:"Baldur's Gate 3" discs=3
+https://store.steampowered.com/app/367520/Hollow_Knight/
+itch:"A Short Hike"

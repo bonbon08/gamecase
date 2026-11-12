@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gamecase": {
+      "command": "python3",
+      "args": ["-m", "gamecase", "mcp"]
+    }
+  }
+}
