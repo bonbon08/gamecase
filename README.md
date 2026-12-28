@@ -81,6 +81,7 @@ seidenmatt, sieht am besten aus.
 | `--no-front-age` | USK nur hinten |
 | `--no-disc` | Keine Disc-Labels |
 | `--lang en` | Englische Texte/Store-Daten |
+| `-o ordner` | Anderer Ausgabeordner statt `output/` |
 
 In der Listendatei kann man pro Zeile `discs=N`, `media=cd`, `title="…"` und `cover=pfad` setzen.
 
@@ -89,6 +90,7 @@ In der Listendatei kann man pro Zeile `discs=N`, `media=cd`, `title="…"` und `
 ```bash
 python -m gamecase iso list                      # alle installierten Steam-Spiele: Größe, #CD/#DVD/#DL
 python -m gamecase iso list --fits cd            # nur Spiele, die auf eine CD passen
+python -m gamecase iso list --fits cd --max-discs 3   # … oder auf höchstens drei CDs
 python -m gamecase iso plan "steam:Hollow Knight"   # Kosten, Empfehlung, Aufteilung je Disc
 python -m gamecase iso plan --source ~/Downloads/GOG/witcher3 --media dvd-dl
 ```
