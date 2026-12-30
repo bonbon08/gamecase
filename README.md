@@ -9,6 +9,8 @@ plus **Disc-Labels (Ø 120 mm)**, komplett automatisch aus den Store-Daten:
   Entwickler/Publisher/Release/Sprachen, USK, QR-Code zur Store-Seite
 - **Disc-Label:** Key-Art, Logo, „Disc 1 von 3“, Mittelloch ausgespart
 
+![Beispiel: Front, Rücken und Disc-Label für Jumper Chicken von itch.io](docs/img/beispiel.png)
+
 ## Installation
 
 Python ≥ 3.10.
